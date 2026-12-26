@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QubeBunny — Zero-Trust Security & Token Benchmarks for AI Agents</title>
+  <meta name="description" content="Zero-trust security auditing, context-token benchmarks, and verified registry infrastructure for AI agent skills (SKILL.md) and MCP servers." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='32 32 448 448'%3E%3Crect x='32' y='32' width='448' height='448' rx='82' fill='%230B0D11'/%3E%3Cpath d='M151 259V365L250 422V380L188 344.2V280.4Z' fill='%2310B981'/%3E%3Cpath d='M157 247.5L210.5 216.6L218.5 227L243 241L194.5 269Z' fill='%2310B981'/%3E%3Cpath d='M208 275.5L256 247.8L304 275.5L256 303.2Z' fill='%2310B981'/%3E%3Cpath d='M262 314.7L310 287V338L262 365.7Z' fill='%2310B981'/%3E%3Cpath d='M202 287L250 314.7V365.7L202 338Z' fill='%23F5F7FA'/%3E%3Cpath d='M345.8 267.3A23 23 0 0 0 361 273V365L262 422V380L324 344.2V280.4Z' fill='%23F5F7FA'/%3E%3Cpath fill-rule='evenodd' d='M168 89V166.5L202 221L211.5 215.5L179 162.5V114.5L211 151L221.5 213.8L316.5 268L338.6 255.2A23 23 0 0 1 340.8 239.1L309.5 221L344 166.5V89L284 138L272 199.5L256 191.5L240 199.5L228 138ZM333 114.5V162.5L300.5 215.5L290.5 210L301 151Z' fill='%23F5F7FA'/%3E%3Ccircle cx='361' cy='250' r='13' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0D11;
+      --surface: #161A22;
+      --surface-elevated: #1B202A;
+      --border: rgba(245, 247, 250, 0.08);
+      --border-strong: rgba(245, 247, 250, 0.14);
+      --text: #F5F7FA;
+      --muted: #94A3B8;
+      --emerald: #10B981;
+      --cyan: #38BDF8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(245, 247, 250, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 247, 250, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 13, 17, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--surface-elevated);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 520px;
+      margin-bottom: 30px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: var(--emerald);
+      color: #052017;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    .btn-secondary:hover { background: var(--surface-elevated); }
+
+    /* Terminal Preview */
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .term-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 17, 0.55);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .term-dots { display: flex; gap: 7px; }
+    .term-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(245, 247, 250, 0.16);
+    }
+
+    .term-body {
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: #CBD5E1;
+    }
+
+    .cmd { color: var(--text); }
+    .prompt { color: var(--emerald); }
+    .ok { color: var(--emerald); }
+    .cyan { color: var(--cyan); }
+    .warn { color: #F59E0B; }
+    .dim { color: #64748B; }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.65rem;
+      letter-spacing: -0.025em;
+      margin-bottom: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .repo-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+
+    .badge.active {
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .card h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 52px 0 44px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <svg width="32" height="32" viewBox="32 32 448 448" fill="none" aria-hidden="true">
+          <rect x="32" y="32" width="448" height="448" rx="82" fill="#161A22" stroke="#222832" stroke-width="6"/>
+          <path d="M151 259V365L250 422V380L188 344.2V280.4Z" fill="#10B981"/>
+          <path d="M157 247.5L210.5 216.6L218.5 227L243 241L194.5 269Z" fill="#10B981"/>
+          <path d="M208 275.5L256 247.8L304 275.5L256 303.2Z" fill="#10B981"/>
+          <path d="M262 314.7L310 287V338L262 365.7Z" fill="#10B981"/>
+          <path d="M202 287L250 314.7V365.7L202 338Z" fill="#F5F7FA"/>
+          <path d="M345.8 267.3A23 23 0 0 0 361 273V365L262 422V380L324 344.2V280.4Z" fill="#F5F7FA"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M168 89V166.5L202 221L211.5 215.5L179 162.5V114.5L211 151L221.5 213.8L316.5 268L338.6 255.2A23 23 0 0 1 340.8 239.1L309.5 221L344 166.5V89L284 138L272 199.5L256 191.5L240 199.5L228 138ZM333 114.5V162.5L300.5 215.5L290.5 210L301 151Z" fill="#F5F7FA"/>
+          <circle cx="361" cy="250" r="13" fill="#38BDF8"/>
+        </svg>
+        <span>QubeBunny</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#principles">Principles</a>
+        <a href="https://github.com/orgs/qubebunny/discussions">Discussions</a>
+        <a href="https://github.com/qubebunny" class="nav-cta">GitHub Org</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>PHASE 1 · OPEN-SOURCE AUDITOR IN DEVELOPMENT</span>
+        </div>
+        <h1>Zero-trust verification for AI agent skills &amp; MCP servers.</h1>
+        <p>
+          Audit third-party <code>SKILL.md</code> modules and Model Context Protocol servers for prompt injections,
+          destructive shell capabilities, and context-window token bloat before execution.
+        </p>
+        <div class="actions">
+          <a href="https://github.com/qubebunny" class="btn-primary">Explore GitHub</a>
+          <a href="https://github.com/orgs/qubebunny/discussions" class="btn-secondary">Join Discussions</a>
+        </div>
+      </div>
+
+      <div class="terminal" aria-label="Sample CLI audit output">
+        <div class="term-header">
+          <div class="term-dots"><span></span><span></span><span></span></div>
+          <span>qb-cli · static audit preview</span>
+        </div>
+        <div class="term-body">
+          <div><span class="prompt">$</span> <span class="cmd">qb scan ./example-mcp-server</span></div>
+          <hr class="divider" />
+          <div><span class="dim">TARGET</span>   SKILL.md + 4 MCP tool schemas</div>
+          <div><span class="dim">INJECT</span>   <span class="ok">0 hidden instructions / unicode overrides</span></div>
+          <div><span class="dim">CAPABLE</span>  <span class="warn">1 destructive action flagged (fs.delete)</span></div>
+          <div><span class="dim">TOKENS</span>   <span class="cyan">4,120 context tokens (low overhead)</span></div>
+          <hr class="divider" />
+          <div><span class="dim">RESULT</span>   Trust Grade: <span class="ok">B+ (88/100)</span> · SARIF exported</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="architecture">
+      <div class="section-label">3-Layer Stack</div>
+      <h2>Verifiable infrastructure from CLI to Registry</h2>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-top">
+            <span class="repo-tag">qb-cli</span>
+            <span class="badge active">In Development</span>
+          </div>
+          <h3>Static Security &amp; Token Auditor</h3>
+          <p>
+            Python CLI and library that scans SKILL.md files and MCP server definitions for prompt injections,
+            unsafe hooks, secret reads, and exact context-token footprints.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="repo-tag">qb-guard</span>
+            <span class="badge">Planned</span>
+          </div>
+          <h3>Local Guardrail Proxy</h3>
+          <p>
+            Lightweight local runtime boundary between coding agents and MCP servers enforcing read-only modes,
+            approval prompts for destructive actions, and .env leak protection.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="repo-tag">qb-hub</span>
+            <span class="badge">Planned</span>
+          </div>
+          <h3>Verified Skills &amp; MCP Registry</h3>
+          <p>
+            Open developer hub where creators connect GitHub repositories and receive automated Trust Grades (A–F),
+            reproducible token benchmarks, and one-command installs.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="principles">
+      <div class="section-label">Methodology</div>
+      <h2>Engineering principles</h2>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Evidence over hype</h3>
+          <p>Every Trust Grade maps directly to open static rules, AST capability checks, and reproducible token counts.</p>
+        </article>
+        <article class="card">
+          <h3>Local-first verification</h3>
+          <p>Inspect agent tools inside your own terminal or CI/CD pipeline before granting shell or filesystem permissions.</p>
+        </article>
+        <article class="card">
+          <h3>Open security standards</h3>
+          <p>Permissively licensed core tooling emitting standard JSON and SARIF reports compatible with GitHub Code Scanning.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 QubeBunny™ · Open-Source Agent Security Infrastructure</span>
+      <div class="footer-links">
+        <a href="https://github.com/qubebunny">GitHub</a>
+        <a href="https://github.com/orgs/qubebunny/discussions">Discussions</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
